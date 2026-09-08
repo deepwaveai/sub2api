@@ -89,6 +89,32 @@ func RegisterGatewayRoutes(
 			})
 		}
 	}
+	audioTranscriptionsHandler := func(c *gin.Context) {
+		if !isOpenAIOnlyEndpointGatewayPlatform(c) {
+			service.MarkOpsClientBusinessLimited(c, service.OpsClientBusinessLimitedReasonLocalFeatureGate)
+			c.JSON(http.StatusNotFound, gin.H{
+				"error": gin.H{
+					"type":    "not_found_error",
+					"message": "Audio Transcriptions API is not supported for this platform",
+				},
+			})
+			return
+		}
+		h.OpenAIGateway.AudioTranscriptions(c)
+	}
+	audioSpeechHandler := func(c *gin.Context) {
+		if !isOpenAIOnlyEndpointGatewayPlatform(c) {
+			service.MarkOpsClientBusinessLimited(c, service.OpsClientBusinessLimitedReasonLocalFeatureGate)
+			c.JSON(http.StatusNotFound, gin.H{
+				"error": gin.H{
+					"type":    "not_found_error",
+					"message": "Audio Speech API is not supported for this platform",
+				},
+			})
+			return
+		}
+		h.OpenAIGateway.AudioSpeech(c)
+	}
 	videoGenerationHandler := func(c *gin.Context) {
 		// Video status/content lookups below already allow Composite groups; keep
 		// task creation aligned so composite keys that route to Grok accounts can
@@ -250,6 +276,8 @@ func RegisterGatewayRoutes(
 			}
 			h.OpenAIGateway.Embeddings(c)
 		})
+		gateway.POST("/audio/transcriptions", audioTranscriptionsHandler)
+		gateway.POST("/audio/speech", textBodyLimit, audioSpeechHandler)
 		gateway.POST("/images/generations", imagesHandler)
 		gateway.POST("/images/edits", imagesHandler)
 		gateway.POST("/images/generations/async", h.AsyncImage.Submit)
@@ -418,6 +446,8 @@ func RegisterGatewayRoutes(
 		}
 		h.OpenAIGateway.Embeddings(c)
 	})
+	rootRoute(http.MethodPost, "/audio/transcriptions", bodyLimit, audioTranscriptionsHandler)
+	rootRoute(http.MethodPost, "/audio/speech", textBodyLimit, audioSpeechHandler)
 	rootRoute(http.MethodPost, "/images/generations", bodyLimit, imagesHandler)
 	rootRoute(http.MethodPost, "/images/edits", bodyLimit, imagesHandler)
 	rootRoute(http.MethodPost, "/images/generations/async", bodyLimit, h.AsyncImage.Submit)
@@ -680,6 +710,10 @@ func compositeRouteEndpointForPath(path string) string {
 		return service.CompositeRouteEndpointChatCompletions
 	case strings.Contains(path, "/embeddings"):
 		return service.CompositeRouteEndpointEmbeddings
+	case strings.Contains(path, "/audio/transcriptions"):
+		return service.CompositeRouteEndpointAudioTranscriptions
+	case strings.Contains(path, "/audio/speech"):
+		return service.CompositeRouteEndpointAudioSpeech
 	case strings.Contains(path, "/images/"):
 		return service.CompositeRouteEndpointImages
 	case strings.Contains(path, "/v1beta/"):

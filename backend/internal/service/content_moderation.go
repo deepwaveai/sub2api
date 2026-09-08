@@ -57,6 +57,8 @@ const (
 	ContentModerationProtocolGemini            = "gemini"
 	ContentModerationProtocolOpenAIImages      = "openai_images"
 	ContentModerationProtocolTypeSafeSystemOne = "typesafe_systemone"
+	ContentModerationProtocolOpenAIAudio       = "openai_audio_transcriptions"
+	ContentModerationProtocolOpenAIAudioSpeech = "openai_audio_speech"
 
 	defaultContentModerationBaseURL   = "https://api.openai.com"
 	defaultContentModerationModel     = "omni-moderation-latest"
