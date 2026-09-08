@@ -2237,3 +2237,47 @@ func TestGPT61SolExplicitZeroCacheWriteAcrossTiers(t *testing.T) {
 		require.Zero(t, cost.CacheCreationCost)
 	}
 }
+
+// tts-1 / tts-1-hd 不在价格数据集中，靠回退表按字符折算价计费；
+// 缺失时 GetModelPricing 会 fail-closed，导致语音合成用量记不上。
+func TestFallbackPricing_LegacyTTSModels(t *testing.T) {
+	svc := newTestBillingService()
+
+	for _, tc := range []struct {
+		model     string
+		wantInput float64
+	}{
+		{"tts-1", 2.25e-5},
+		{"tts-1-hd", 4.5e-5},
+		{"TTS-1", 2.25e-5}, // 模型名在 GetModelPricing 入口已 ToLower
+	} {
+		pricing, err := svc.GetModelPricing(tc.model)
+		require.NoErrorf(t, err, "model=%s must not fail closed", tc.model)
+		require.Equalf(t, tc.wantInput, pricing.InputPricePerToken, "model=%s", tc.model)
+		require.Zerof(t, pricing.OutputPricePerToken, "model=%s bills input text only", tc.model)
+	}
+
+	// 1000 token 的合成输入按 $22.5/MTok 计价。
+	cost, err := svc.CalculateCost("tts-1", UsageTokens{InputTokens: 1000}, 1.0)
+	require.NoError(t, err)
+	require.InDelta(t, 0.0225, cost.TotalCost, 1e-9)
+}
+
+// gpt-4o-mini-tts 自带 LiteLLM token 价，绝不能被 tts-1 的字符折算价覆盖。
+func TestFallbackPricing_ModernTTSNotShadowedByLegacyRate(t *testing.T) {
+	svc := newTestBillingService()
+
+	require.Nil(t, svc.getFallbackPricing("gpt-4o-mini-tts"),
+		"gpt-4o-mini-tts must not match the legacy tts-1 fallback entry")
+}
+
+// whisper-1 按音频秒数计价，转写响应不返回 token 用量，因此刻意不进回退表：
+// 加进来只会制造“已计价”的错觉。此测试锁定该决定，避免有人误加 per-token 价。
+func TestFallbackPricing_WhisperStaysUnpricedUntilDurationIsCaptured(t *testing.T) {
+	svc := newTestBillingService()
+
+	require.Nil(t, svc.getFallbackPricing("whisper-1"))
+
+	_, err := svc.GetModelPricing("whisper-1")
+	require.ErrorIs(t, err, ErrModelPricingUnavailable)
+}
