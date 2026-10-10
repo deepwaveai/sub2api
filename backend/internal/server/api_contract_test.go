@@ -960,7 +960,10 @@ func TestAPIContracts(t *testing.T) {
 					"claude_code_client_version_synced": "",
 					"claude_code_version_auto_sync_enabled": true,
 					"openai_fast_policy_settings": {
-						"rules": []
+						"rules": [
+							{"service_tier": "priority", "action": "filter", "scope": "all", "model_whitelist": ["gpt-*"], "fallback_action": "pass"},
+							{"service_tier": "ultrafast", "action": "filter", "scope": "all", "model_whitelist": ["gpt-*"], "fallback_action": "pass"}
+						]
 					},
 					"custom_menu_items": [],
 					"custom_endpoints": [],
@@ -1284,7 +1287,10 @@ func TestAPIContracts(t *testing.T) {
 					"claude_code_client_version_synced": "",
 					"claude_code_version_auto_sync_enabled": true,
 					"openai_fast_policy_settings": {
-						"rules": []
+						"rules": [
+							{"service_tier": "priority", "action": "filter", "scope": "all", "model_whitelist": ["gpt-*"], "fallback_action": "pass"},
+							{"service_tier": "ultrafast", "action": "filter", "scope": "all", "model_whitelist": ["gpt-*"], "fallback_action": "pass"}
+						]
 					},
 					"payment_enabled": false,
 					"payment_min_amount": 0,
