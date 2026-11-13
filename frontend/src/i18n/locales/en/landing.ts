@@ -192,8 +192,8 @@ export default {
 
   // Setup Wizard
   setup: {
-    title: 'Wavelet Innovation API Platform Setup',
-    description: 'Configure the Wavelet Innovation internal AI platform',
+    title: 'DeepWave AI API Platform Setup',
+    description: 'Configure the DeepWave AI internal AI platform',
     database: {
       title: 'Database Configuration',
       description: 'Connect to your PostgreSQL database',

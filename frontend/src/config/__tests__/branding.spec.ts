@@ -9,20 +9,20 @@ import {
   resolveSiteName,
 } from '@/config/branding'
 
-describe('Wavelet Innovation branding defaults', () => {
+describe('DeepWave AI branding defaults', () => {
   it('uses the approved internal platform identity', () => {
-    expect(DEFAULT_SITE_NAME).toBe('Wavelet Innovation API Platform')
+    expect(DEFAULT_SITE_NAME).toBe('DeepWave AI API Platform')
     expect(DEFAULT_SITE_SUBTITLE).toBe('Internal access to approved AI models and services')
-    expect(DEFAULT_DOCUMENT_TITLE).toBe('Wavelet Innovation API Platform')
+    expect(DEFAULT_DOCUMENT_TITLE).toBe('DeepWave AI API Platform')
   })
 
-  it('uses a configured site name when present and the Wavelet default otherwise', () => {
+  it('uses a configured site name when present and the DeepWave default otherwise', () => {
     expect(resolveSiteName('Custom Internal Gateway')).toBe('Custom Internal Gateway')
     expect(resolveSiteName('   ')).toBe(DEFAULT_SITE_NAME)
     expect(resolveSiteName(undefined)).toBe(DEFAULT_SITE_NAME)
   })
 
-  it('uses Wavelet Innovation in static browser and logo metadata', () => {
+  it('uses DeepWave AI in static browser and logo metadata', () => {
     const indexHtml = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8')
     const logoSvg = readFileSync(resolve(process.cwd(), 'public/logo.svg'), 'utf8')
 
@@ -31,7 +31,7 @@ describe('Wavelet Innovation branding defaults', () => {
     expect(logoSvg).toContain(`<title id="title">${DEFAULT_SITE_NAME}</title>`)
   })
 
-  it('points general website GitHub links to the Wavelet Innovation organization', () => {
+  it('points general website GitHub links to the DeepWave AI organization', () => {
     expect(ORGANIZATION_GITHUB_URL).toBe('https://github.com/Wavelet-Innovation')
 
     const linkSurfaces = [

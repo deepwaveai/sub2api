@@ -9,7 +9,7 @@ import enAdminSettings from '@/i18n/locales/en/admin/settings'
 import zhAdminSettings from '@/i18n/locales/zh/admin/settings'
 import { DEFAULT_SITE_NAME, DEFAULT_SITE_SUBTITLE } from '@/config/branding'
 
-describe('Wavelet Innovation locale branding', () => {
+describe('DeepWave AI locale branding', () => {
   it('positions onboarding as a private internal AI platform in English', () => {
     expect(enMisc.onboarding.admin.welcome.title).toBe(`👋 Welcome to ${DEFAULT_SITE_NAME}`)
     expect(enMisc.onboarding.admin.welcome.description).toContain('private internal platform')
@@ -67,7 +67,7 @@ describe('Wavelet Innovation locale branding', () => {
 
     for (const source of dashboards) {
       expect(source).toContain('SUB2API_API_KEY')
-      expect(source).toContain('Wavelet Innovation Grok')
+      expect(source).toContain('DeepWave AI Grok')
     }
   })
 })

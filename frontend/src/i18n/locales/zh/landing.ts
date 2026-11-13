@@ -192,8 +192,8 @@ export default {
 
   // Setup Wizard
   setup: {
-    title: 'Wavelet Innovation API Platform 安装向导',
-    description: '配置 Wavelet Innovation 内部 AI 平台',
+    title: 'DeepWave AI API Platform 安装向导',
+    description: '配置 DeepWave AI 内部 AI 平台',
     database: {
       title: '数据库配置',
       description: '连接到您的 PostgreSQL 数据库',

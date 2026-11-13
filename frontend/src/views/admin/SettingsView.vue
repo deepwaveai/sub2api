@@ -7937,7 +7937,7 @@
                       v-model="form.payment_product_name_prefix"
                       type="text"
                       class="input"
-                      placeholder="Wavelet Innovation"
+                      placeholder="DeepWave AI"
                     />
                   </div>
                   <div>
@@ -7959,7 +7959,7 @@
                       class="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600 dark:border-dark-600 dark:bg-dark-800 dark:text-gray-300"
                     >
                       {{
-                        (form.payment_product_name_prefix || "Wavelet Innovation") +
+                        (form.payment_product_name_prefix || "DeepWave AI") +
                         " 100 " +
                         (form.payment_product_name_suffix || "CNY")
                       }}
