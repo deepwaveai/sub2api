@@ -1,3 +1,4 @@
+import { isKnownPlatform } from '@/constants/platformCatalog'
 /**
  * Core Type Definitions for Sub2API Frontend
  */
@@ -555,39 +556,25 @@ export type VideoModelPrices = Record<string, Record<string, number>>
  * 语义正确的——GroupSelector 把 undefined 当作"不按平台过滤"，而透传账号确实
  * 可以绑到任意分组（请求时 ForcePlatform 会覆盖分组平台）。
  */
-// Record<GroupPlatform, true> 是编译期护栏：GroupPlatform 新增成员而这里漏加会直接
-// 报错，避免上游合并后静默漏掉某个平台（kimi/zhipu/deepseek 就是这么漏过一次的）。
-const BUILTIN_GROUP_PLATFORMS: Record<GroupPlatform, true> = {
-  anthropic: true,
-  openai: true,
-  gemini: true,
-  antigravity: true,
-  grok: true,
-  kimi: true,
-  zhipu: true,
-  deepseek: true,
-  composite: true,
+// 内置平台以平台清单（constants/platformCatalog，由后端清单生成）为准，不再手抄
+// 列表：上游每次新增平台（minimax / opencode_go / typesafe / cline …）都会自动
+// 跟上，不会再被误判成透传账号。composite 是分组概念，单独放行。
+function isBuiltinGroupPlatform(platform?: string | null): platform is GroupPlatform {
+  return !!platform && (platform === 'composite' || isKnownPlatform(platform))
 }
 
 export function asGroupPlatform(platform?: string | null): GroupPlatform | undefined {
-  // 用 === true 而非 `in`，避免 'toString' 这类原型属性把自由服务名误判成内置平台。
-  return platform && BUILTIN_GROUP_PLATFORMS[platform as GroupPlatform] === true
-    ? (platform as GroupPlatform)
-    : undefined
+  return isBuiltinGroupPlatform(platform) ? platform : undefined
 }
 
 /**
  * 是否为内置账号平台。透传账号的自由服务名（firecrawl 等）返回 false。
  *
- * 判定必须走 BUILTIN_GROUP_PLATFORMS 这一份表——历史上各处手抄平台列表，
- * 上游新增 kimi/zhipu/deepseek 后漏改，导致这些平台被误判成透传账号。
+ * 判定必须走平台清单——历史上各处手抄平台列表，上游新增平台后漏改，
+ * 导致这些平台被误判成透传账号。
  */
 export function isBuiltinAccountPlatform(platform?: string | null): boolean {
-  return (
-    !!platform &&
-    platform !== 'composite' &&
-    BUILTIN_GROUP_PLATFORMS[platform as GroupPlatform] === true
-  )
+  return platform !== 'composite' && isBuiltinGroupPlatform(platform)
 }
 
 export type SubscriptionType = 'standard' | 'subscription'
