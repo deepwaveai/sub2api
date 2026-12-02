@@ -75,7 +75,7 @@ func TestCodexDirectImagesMappingBeforeRouting(t *testing.T) {
 		body, target, err := buildOpenAIImagesOAuthPayload(&OpenAIImagesRequest{Prompt: "draw"}, model)
 		require.NoError(t, err)
 		require.Equal(t, chatgptCodexURL, target)
-		require.Equal(t, "gpt-5.6-luna", gjson.GetBytes(body, "model").String())
+		require.Equal(t, "gpt-6.2-sol", gjson.GetBytes(body, "model").String())
 		require.Equal(t, model, gjson.GetBytes(body, "tools.0.model").String())
 	}
 }
@@ -249,7 +249,7 @@ func TestCodexDirectImagesAccountTestAndWhitelist(t *testing.T) {
 	require.NoError(t, svc.testOpenAIImageOAuth(c, context.Background(), directImagesTestAccount(), "gpt-image-2.5-sunburst", "draw"))
 	require.Equal(t, "/backend-api/codex/images/generations", upstream.lastReq.URL.Path)
 	require.Contains(t, rec.Body.String(), `"success":true`)
-	newCodexModelsOAuthCacheServer(t, `{"models":[{"slug":"gpt-5.6-luna"}]}`)
+	newCodexModelsOAuthCacheServer(t, `{"models":[{"slug":"gpt-6.2-sol"}]}`)
 	svc.openaiGatewayService = &OpenAIGatewayService{}
 	account := newCodexModelsTestAccount()
 	account.Credentials["model_mapping"] = map[string]any{"gpt-image-2.5-flare": "gpt-image-2.5-flare"}
