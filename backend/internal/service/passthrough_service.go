@@ -393,7 +393,7 @@ func applyPassthroughRequestHeaders(req *http.Request, src http.Header, account 
 	if apiKey := strings.TrimSpace(account.GetCredential("api_key")); apiKey != "" {
 		req.Header.Set("Authorization", "Bearer "+apiKey)
 	}
-	account.ApplyHeaderOverrides(req.Header)
+	account.ApplyHeaderOverrides(req.Context(), req.Header)
 }
 
 // WritePassthroughDeferredResponse 把被暂缓的上游响应回写给客户端。
